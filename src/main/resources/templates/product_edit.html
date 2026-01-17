@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Edit Product</title>
+<style>
+  body { font-family: Arial; background:#f4f6f8; padding:30px; }
+  .box { max-width:900px; margin:auto; background:#fff; padding:24px; border-radius:8px;
+         box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .row { display:flex; gap:18px; margin-bottom:14px; }
+  .col { flex:1; display:flex; flex-direction:column; }
+  label { margin-bottom:6px; color:#333; font-size:14px; }
+  input { padding:9px; border:1px solid #ccc; border-radius:6px; }
+  img { width:160px; height:160px; object-fit:cover; border-radius:8px; border:1px solid #ddd; background:#eee; }
+  .actions { display:flex; gap:10px; margin-top:18px; }
+  .btn { padding:10px 14px; border:none; border-radius:6px; cursor:pointer; color:#fff; font-size:14px; }
+  .save { background:#2e7d32; }
+  .back { background:#757575; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Edit Product</h2>
+
+  <form id="editForm" enctype="multipart/form-data">
+    <input type="hidden" name="id" th:value="${product.id}">
+
+    <div class="row">
+      <div class="col">
+        <label>Name</label>
+        <input type="text" name="name" th:value="${product.name}" required>
+      </div>
+      <div class="col">
+        <label>Price</label>
+        <input type="number" step="0.01" name="price" th:value="${product.price}">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Qty</label>
+        <input type="number" name="qty" th:value="${product.qty}">
+      </div>
+      <div class="col">
+        <label>New Image</label>
+        <input type="file" name="file" accept="image/*">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Current Image</label>
+        <img th:src="${product.imageUrl != null ? product.imageUrl : '/images/no-image.png'}" alt="">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn save" type="submit">Update</button>
+      <a class="btn back" th:href="@{/}">Back</a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.getElementById("editForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+
+  const res = await fetch("/api/product", { method: "PUT", body: fd });
+  if (res.ok) {
+    alert("Updated!");
+    window.location.href = "/";
+  } else {
+    const data = await res.json().catch(() => ({}));
+    alert(data.message || data.Message || "Update failed");
+  }
+});
+</script>
+
+</body>
+</html>
